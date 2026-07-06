@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>JustWant Dessert 佳旺甜品 · Marketing & Ops Demo</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@18.3.1",
+    "react-dom/client": "https://esm.sh/react-dom@18.3.1/client",
+    "lucide-react": "https://esm.sh/lucide-react@0.469.0?deps=react@18.3.1"
+  }
+}
+</script>
+<style>body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+import React, { useState, useMemo } from "react";
+import {
+  IceCreamCone,
+  LayoutDashboard,
+  Megaphone,
+  MessagesSquare,
+  Store,
+  Search,
+  Bell,
+  TrendingUp,
+  AlertTriangle,
+  Star,
+  MapPin,
+  Phone,
+  Clock,
+  Filter,
+  ChevronRight,
+  Sparkles,
+  Copy,
+  RefreshCw,
+  Send,
+  CheckCircle2,
+  ArrowUpRight,
+  ArrowDownRight,
+  XCircle,
+  Eye,
+  MousePointerClick,
+  Wallet,
+  BadgePercent,
+  Play,
+  Pause,
+  Users,
+  Inbox,
+  MessageCircle,
+  Facebook,
+  Instagram,
+  CakeSlice
+} from "lucide-react";
+const OUTLETS = [
+  {
+    id: "pelangi",
+    name: "Taman Pelangi",
+    tag: "Flagship",
+    address: "10, Jalan Abiad 1, Taman Pelangi, 80400 Johor Bahru",
+    phone: "+60 7-331 2280",
+    hours: "Daily 12:00 pm \u2013 10:00 pm",
+    rating: 4.6,
+    reviews: 1208,
+    revenue: 48650,
+    orders: 3214,
+    avgTicket: 15.1,
+    topItem: "Pistachio Paste \u5F00\u5FC3\u679C\u7CCA",
+    target: 6e4,
+    delivery: ["GrabFood", "foodpanda", "ShopeeFood"]
+  },
+  {
+    id: "austin",
+    name: "Mount Austin",
+    tag: "Outlet 02",
+    address: "33, Jalan Austin Heights 8/8, Taman Mount Austin, 81100 Johor Bahru",
+    phone: "+60 7-364 5518",
+    hours: "Daily 12:00 pm \u2013 10:00 pm",
+    rating: 4.5,
+    reviews: 743,
+    revenue: 38920,
+    orders: 2588,
+    avgTicket: 15,
+    topItem: "Black Sesame Paste \u829D\u9EBB\u7CCA",
+    target: 48e3,
+    delivery: ["GrabFood", "foodpanda"]
+  },
+  {
+    id: "kulai",
+    name: "Kulai (Indahpura)",
+    tag: "Outlet 03",
+    address: "15, Jalan Indahpura 1, 81000 Kulai, Johor",
+    phone: "+60 7-662 0917",
+    hours: "Daily 12:00 pm \u2013 10:00 pm",
+    rating: 4.7,
+    reviews: 389,
+    revenue: 24910,
+    orders: 1742,
+    avgTicket: 14.3,
+    topItem: "Cendol \u73CD\u591A\u51B0",
+    target: 32e3,
+    delivery: ["foodpanda", "ShopeeFood"]
+  }
+];
+const WEEK_SALES = [
+  { day: "Mon", amount: 18650 },
+  { day: "Tue", amount: 16980 },
+  { day: "Wed", amount: 17420 },
+  { day: "Thu", amount: 19240 },
+  { day: "Fri", amount: 26310 },
+  { day: "Sat", amount: 34880 },
+  { day: "Sun", amount: 31150 }
+];
+const TOP_SELLERS = [
+  { item: "Pistachio Paste \u5F00\u5FC3\u679C\u7CCA", price: 15.9, sold: 1842 },
+  { item: "Black Sesame Paste \u829D\u9EBB\u7CCA", price: 10.9, sold: 1516 },
+  { item: "Cendol \u73CD\u591A\u51B0", price: 7.9, sold: 1203 },
+  { item: "Taufufah Ice Cream Shaved Ice", price: 12.9, sold: 987 },
+  { item: "Sea Coconut & Longan Ice \u6D77\u5E95\u6930\u9F99\u773C\u51B0", price: 9.9, sold: 864 }
+];
+const INITIAL_CAMPAIGNS = [
+  { id: 1, name: "Pistachio Paste Launch \xB7 \u5F00\u5FC3\u679C\u7CCA", placement: "FB + IG", objective: "Messages", status: "Active", spend: 2400, impressions: 412e3, clicks: 9800, results: 1240, resultLabel: "conversations", roas: 6.8 },
+  { id: 2, name: "JB Foodie Retargeting", placement: "FB + IG", objective: "Sales", status: "Active", spend: 1650, impressions: 188e3, clicks: 7400, results: 612, resultLabel: "delivery orders", roas: 9.2 },
+  { id: 3, name: "SG Weekend Crowd \xB7 \u65B0\u52A0\u5761\u5BA2", placement: "IG", objective: "Traffic", status: "Active", spend: 1280, impressions: 265e3, clicks: 11300, results: 11300, resultLabel: "link clicks", roas: 4.1 },
+  { id: 4, name: "Durian Season Teaser", placement: "IG Reels", objective: "Engagement", status: "Active", spend: 860, impressions: 521e3, clicks: 6200, results: 48200, resultLabel: "video views", roas: null },
+  { id: 5, name: "Kulai New Outlet Awareness", placement: "FB", objective: "Reach", status: "Active", spend: 540, impressions: 298e3, clicks: 2100, results: 214e3, resultLabel: "people reached", roas: null },
+  { id: 6, name: "Mount Austin Anniversary", placement: "FB + IG", objective: "Store Traffic", status: "Paused", spend: 1130, impressions: 154e3, clicks: 4900, results: 387, resultLabel: "store visits", roas: 3.6 },
+  { id: 7, name: "Raya Promo Bundle", placement: "FB + IG", objective: "Sales", status: "Ended", spend: 1080, impressions: 96e3, clicks: 3800, results: 329, resultLabel: "delivery orders", roas: 7.7 }
+];
+const INBOX = [
+  { id: 1, channel: "WhatsApp", from: "Sarah Tan", firstName: "Sarah", handle: "+60 12-7\u2022\u2022 4482", preview: "Hi! Mount Austin outlet got pistachio paste today? What time you all close tonight ah? \u{1F60A}", intent: "Menu & Hours", received: "Today 14:22" },
+  { id: 2, channel: "Messenger", from: "Ahmad Firdaus", firstName: "Ahmad", handle: "fb.com/ahmad.firdaus", preview: "Boleh delivery ke Skudai tak? Minimum order berapa? Nak order untuk gathering kawan-kawan \u{1F64F}", intent: "Delivery Order", received: "Today 13:47" },
+  { id: 3, channel: "Instagram", from: "@jbfoodie.diary", firstName: "there", handle: "89.2k followers", preview: "Hello! We love your black sesame paste \u{1F60D} Can we arrange a review collab for our JB foodie page?", intent: "Collab Inquiry", received: "Today 11:05" },
+  { id: 4, channel: "WhatsApp", from: "Mr. Lim (Acme Events)", firstName: "Mr. Lim", handle: "+60 16-7\u2022\u2022 9031", preview: "We need dessert catering for a company dinner, around 50 pax at Danga Bay this Saturday. Can quote?", intent: "Catering / Bulk", received: "Today 09:38" },
+  { id: 5, channel: "Messenger", from: "Priya Nair", firstName: "Priya", handle: "fb.com/priya.nair", preview: "My cendol arrived fully melted just now and the order was 40 minutes late\u2026 quite disappointed \u{1F61E}", intent: "Complaint", received: "Yesterday 20:12" },
+  { id: 6, channel: "WhatsApp", from: "Jason Wong", firstName: "Jason", handle: "+60 11-2\u2022\u2022 7765", preview: "Hi, I'm interested in opening a JustWant Dessert franchise in Melaka. Who can I speak to about terms?", intent: "Franchise", received: "Yesterday 16:40" }
+];
+const REPLY_LANGS = ["English", "\u4E2D\u6587", "Bahasa"];
+const REPLY_GREETING = {
+  English: (m) => `Hi ${m.firstName}! Thanks for messaging JustWant Dessert \u4F73\u65FA\u751C\u54C1 \u{1F49B}`,
+  \u4E2D\u6587: (m) => `${m.from} \u60A8\u597D\uFF01\u8C22\u8C22\u60A8\u8054\u7CFB\u4F73\u65FA\u751C\u54C1 JustWant Dessert \u{1F49B}`,
+  Bahasa: (m) => `Hai ${m.firstName}! Terima kasih kerana menghubungi JustWant Dessert \u{1F49B}`
+};
+const REPLY_BODY = {
+  "Menu & Hours": {
+    English: "Yes \u2014 Pistachio Paste (RM15.90) is available at our Mount Austin outlet today, while stocks last. All 3 outlets are open daily 12:00 pm \u2013 10:00 pm (last order 9:30 pm). See you later!",
+    \u4E2D\u6587: "\u6709\u7684\u54E6\uFF01\u5F00\u5FC3\u679C\u7CCA\uFF08RM15.90\uFF09\u4ECA\u5929 Mount Austin \u5206\u5E97\u6709\u4F9B\u5E94\uFF0C\u552E\u5B8C\u4E3A\u6B62\u3002\u6211\u4EEC\u4E09\u95F4\u5206\u5E97\u7684\u8425\u4E1A\u65F6\u95F4\u4E3A\u6BCF\u5929\u4E2D\u5348 12 \u70B9\u81F3\u665A\u4E0A 10 \u70B9\uFF08\u6700\u540E\u70B9\u9910 9:30\uFF09\u3002\u7B49\u60A8\u6765\u54C1\u5C1D\uFF01",
+    Bahasa: "Ada! Pistachio Paste (RM15.90) tersedia di cawangan Mount Austin hari ini, selagi stok masih ada. Ketiga-tiga cawangan kami buka setiap hari 12:00 tengah hari \u2013 10:00 malam (pesanan terakhir 9:30). Jumpa nanti!"
+  },
+  "Delivery Order": {
+    English: "We deliver via GrabFood, foodpanda and ShopeeFood \u2014 Skudai is covered from our Taman Pelangi outlet. Minimum order is RM15, and the delivery fee is calculated by the platform at checkout. Order 'JustWant Dessert' on any of the apps!",
+    \u4E2D\u6587: "\u6211\u4EEC\u901A\u8FC7 GrabFood\u3001foodpanda \u548C ShopeeFood \u914D\u9001\uFF0CSkudai \u5C5E\u4E8E Taman Pelangi \u5206\u5E97\u7684\u914D\u9001\u8303\u56F4\u3002\u6700\u4F4E\u6D88\u8D39 RM15\uFF0C\u8FD0\u8D39\u4EE5\u5E73\u53F0\u7ED3\u8D26\u65F6\u663E\u793A\u4E3A\u51C6\u3002\u5728\u4EFB\u4E00\u5E73\u53F0\u641C\u7D22 \u201CJustWant Dessert\u201D \u5373\u53EF\u4E0B\u5355\uFF01",
+    Bahasa: "Kami menghantar melalui GrabFood, foodpanda dan ShopeeFood \u2014 kawasan Skudai diliputi dari cawangan Taman Pelangi. Pesanan minimum RM15; caj penghantaran dikira oleh platform semasa checkout. Cari 'JustWant Dessert' di mana-mana app tersebut!"
+  },
+  "Collab Inquiry": {
+    English: "We'd love to explore a collab! Please share your media kit and preferred dates to marketing@justwantdessert.my, and our marketing team will get back to you within 1 working day.",
+    \u4E2D\u6587: "\u6211\u4EEC\u975E\u5E38\u4E50\u610F\u5408\u4F5C\uFF01\u8BF7\u5C06\u60A8\u7684\u5A92\u4F53\u8D44\u6599\uFF08media kit\uFF09\u548C\u65B9\u4FBF\u7684\u65E5\u671F\u53D1\u9001\u81F3 marketing@justwantdessert.my\uFF0C\u5E02\u573A\u56E2\u961F\u4F1A\u5728 1 \u4E2A\u5DE5\u4F5C\u65E5\u5185\u56DE\u590D\u60A8\u3002",
+    Bahasa: "Kami berbesar hati untuk kolaborasi! Sila kongsikan media kit dan tarikh pilihan anda ke marketing@justwantdessert.my \u2014 pasukan pemasaran kami akan membalas dalam 1 hari bekerja."
+  },
+  "Catering / Bulk": {
+    English: "Thanks for considering us for your event! For 50 pax we recommend our dessert live station or pre-packed bowls (from RM9.90/pax). Please share the event time and venue details, and our catering coordinator will send you a quotation today.",
+    \u4E2D\u6587: "\u8C22\u8C22\u60A8\u8003\u8651\u6211\u4EEC\u7684\u751C\u54C1\u5916\u70E9\uFF0150 \u4F4D\u5BBE\u5BA2\u6211\u4EEC\u5EFA\u8BAE\u73B0\u573A\u751C\u54C1\u6863\uFF08live station\uFF09\u6216\u72EC\u7ACB\u5305\u88C5\u751C\u54C1\u7897\uFF08\u6BCF\u4F4D RM9.90 \u8D77\uFF09\u3002\u8BF7\u544A\u77E5\u6D3B\u52A8\u65F6\u95F4\u4E0E\u5730\u70B9\uFF0C\u5916\u70E9\u4E13\u5458\u4ECA\u5929\u5185\u4F1A\u53D1\u9001\u62A5\u4EF7\u7ED9\u60A8\u3002",
+    Bahasa: "Terima kasih kerana memilih kami untuk majlis anda! Untuk 50 pax, kami cadangkan live station pencuci mulut atau mangkuk pra-bungkus (dari RM9.90/pax). Sila kongsikan masa dan lokasi majlis \u2014 penyelaras katering kami akan hantar sebut harga hari ini."
+  },
+  Complaint: {
+    English: "We're really sorry about your order \u2014 that's not the experience we want you to have. We've flagged this to the outlet manager, and we'd like to refund your cendol and send you a RM10 voucher. Could you share your order number so we can make it right?",
+    \u4E2D\u6587: "\u975E\u5E38\u62B1\u6B49\u7ED9\u60A8\u5E26\u6765\u4E0D\u597D\u7684\u4F53\u9A8C\u2026\u2026\u6211\u4EEC\u5DF2\u901A\u77E5\u5206\u5E97\u8D1F\u8D23\u4EBA\u8DDF\u8FDB\uFF0C\u5C06\u4E3A\u60A8\u5168\u989D\u9000\u56DE\u73CD\u591A\u51B0\u7684\u8D39\u7528\uFF0C\u5E76\u9001\u4E0A RM10 \u6298\u6263\u5238\u804A\u8868\u6B49\u610F\u3002\u9EBB\u70E6\u63D0\u4F9B\u8BA2\u5355\u7F16\u53F7\uFF0C\u6211\u4EEC\u9A6C\u4E0A\u4E3A\u60A8\u5904\u7406\u3002",
+    Bahasa: "Kami mohon maaf atas pengalaman ini \u2014 bukan begini standard yang kami mahukan. Kami telah maklumkan kepada pengurus cawangan; kami akan refund cendol anda dan hantar baucar RM10. Boleh kongsikan nombor pesanan anda supaya kami boleh selesaikan segera?"
+  },
+  Franchise: {
+    English: "Thank you for your interest in a JustWant Dessert franchise! Our 2026/27 expansion focus covers Johor and Melaka. Please email franchise@justwantdessert.my with your preferred location and budget range, and our business development lead will arrange a call this week.",
+    \u4E2D\u6587: "\u611F\u8C22\u60A8\u5BF9\u4F73\u65FA\u751C\u54C1\u52A0\u76DF\u7684\u5173\u6CE8\uFF01\u6211\u4EEC 2026/27 \u5E74\u7684\u62D3\u5C55\u91CD\u70B9\u4E3A\u67D4\u4F5B\u4E0E\u9A6C\u516D\u7532\u5730\u533A\u3002\u8BF7\u5C06\u60A8\u5C5E\u610F\u7684\u5730\u70B9\u4E0E\u9884\u7B97\u8303\u56F4\u53D1\u9001\u81F3 franchise@justwantdessert.my\uFF0C\u4E1A\u52A1\u62D3\u5C55\u8D1F\u8D23\u4EBA\u4F1A\u5728\u672C\u5468\u5185\u4E0E\u60A8\u7EA6\u7535\u8BDD\u8BE6\u8C08\u3002",
+    Bahasa: "Terima kasih atas minat anda terhadap francais JustWant Dessert! Fokus pengembangan kami bagi 2026/27 ialah Johor dan Melaka. Sila emel lokasi pilihan dan julat bajet anda ke franchise@justwantdessert.my \u2014 ketua pembangunan perniagaan kami akan aturkan panggilan minggu ini."
+  }
+};
+const REPLY_CLOSING = {
+  English: "Anything else, just message us anytime \u{1F60A}",
+  \u4E2D\u6587: "\u8FD8\u6709\u5176\u4ED6\u95EE\u9898\uFF0C\u968F\u65F6\u8054\u7CFB\u6211\u4EEC\u54E6 \u{1F60A}",
+  Bahasa: "Ada apa-apa lagi, mesej kami bila-bila masa ye \u{1F60A}"
+};
+const REPLY_SIGNATURE = `
+
+\u2014 JustWant Dessert \u4F73\u65FA\u751C\u54C1
+Taman Pelangi \xB7 Mount Austin \xB7 Kulai
+Daily 12pm\u201310pm \xB7 justwantdessert.my`;
+function buildReply(msg, lang) {
+  return `${REPLY_GREETING[lang](msg)}
+
+${REPLY_BODY[msg.intent][lang]}
+
+${REPLY_CLOSING[lang]}${REPLY_SIGNATURE}`;
+}
+const fmtRM = (n) => "RM " + n.toLocaleString("en-MY");
+const fmtNum = (n) => n.toLocaleString("en-MY");
+const CAMPAIGN_STATUS_STYLE = {
+  Active: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  Paused: "bg-amber-50 text-amber-700 border-amber-200",
+  Ended: "bg-stone-100 text-stone-500 border-stone-200"
+};
+const MSG_STATUS_STYLE = {
+  Pending: "bg-amber-50 text-amber-700 border-amber-200",
+  Drafted: "bg-blue-50 text-blue-700 border-blue-200",
+  Sent: "bg-emerald-50 text-emerald-700 border-emerald-200"
+};
+const CHANNEL_STYLE = {
+  WhatsApp: { chip: "bg-emerald-50 text-emerald-700 border-emerald-200", icon: MessageCircle },
+  Messenger: { chip: "bg-blue-50 text-blue-700 border-blue-200", icon: Facebook },
+  Instagram: { chip: "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200", icon: Instagram }
+};
+const OBJECTIVE_STYLE = {
+  Messages: "text-emerald-700 bg-emerald-50",
+  Sales: "text-red-700 bg-red-50",
+  Traffic: "text-blue-700 bg-blue-50",
+  Engagement: "text-violet-700 bg-violet-50",
+  Reach: "text-amber-700 bg-amber-50",
+  "Store Traffic": "text-teal-700 bg-teal-50"
+};
+function Badge({ text, styleMap }) {
+  return /* @__PURE__ */ React.createElement("span", { className: `inline-flex items-center px-2.5 py-0.5 rounded-full border text-xs font-medium whitespace-nowrap ${styleMap[text] || "bg-stone-100 text-stone-600 border-stone-200"}` }, text);
+}
+function SectionCard({ title, icon: Icon, action, children }) {
+  return /* @__PURE__ */ React.createElement("div", { className: "bg-white border border-stone-200 rounded-xl shadow-sm" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between px-5 py-4 border-b border-stone-100 gap-3 flex-wrap" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, Icon && /* @__PURE__ */ React.createElement(Icon, { className: "w-4 h-4 text-stone-500" }), /* @__PURE__ */ React.createElement("h3", { className: "text-sm font-semibold text-stone-800 tracking-wide" }, title)), action), /* @__PURE__ */ React.createElement("div", { className: "p-5" }, children));
+}
+function StatCard({ icon: Icon, label, value, sub, trend, trendUp }) {
+  return /* @__PURE__ */ React.createElement("div", { className: "bg-white border border-stone-200 rounded-xl shadow-sm p-5" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-start justify-between" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-medium text-stone-500 tracking-wide" }, label), /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-2xl font-bold text-stone-900 tabular-nums" }, value), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs text-stone-400" }, sub)), /* @__PURE__ */ React.createElement("div", { className: "w-10 h-10 rounded-lg bg-gradient-to-br from-rose-600 to-red-800 flex items-center justify-center shrink-0" }, /* @__PURE__ */ React.createElement(Icon, { className: "w-5 h-5 text-amber-100" }))), trend && /* @__PURE__ */ React.createElement("div", { className: `mt-3 inline-flex items-center gap-1 text-xs font-medium ${trendUp ? "text-emerald-600" : "text-rose-600"}` }, trendUp ? /* @__PURE__ */ React.createElement(ArrowUpRight, { className: "w-3.5 h-3.5" }) : /* @__PURE__ */ React.createElement(ArrowDownRight, { className: "w-3.5 h-3.5" }), trend, /* @__PURE__ */ React.createElement("span", { className: "text-stone-400 font-normal ml-1" }, "vs last month")));
+}
+function Stars({ rating }) {
+  return /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-0.5" }, [1, 2, 3, 4, 5].map((i) => /* @__PURE__ */ React.createElement(
+    Star,
+    {
+      key: i,
+      className: `w-3.5 h-3.5 ${i <= Math.round(rating) ? "text-amber-400 fill-amber-400" : "text-stone-200 fill-stone-200"}`
+    }
+  )));
+}
+function OverviewTab() {
+  const revenueMTD = OUTLETS.reduce((s, o) => s + o.revenue, 0);
+  const maxDay = Math.max(...WEEK_SALES.map((d) => d.amount));
+  const maxSold = Math.max(...TOP_SELLERS.map((t) => t.sold));
+  return /* @__PURE__ */ React.createElement("div", { className: "space-y-6" }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" }, /* @__PURE__ */ React.createElement(StatCard, { icon: Wallet, label: "Revenue (MTD, 3 outlets)", value: fmtRM(revenueMTD), sub: "Dine-in + delivery platforms", trend: "+12.4%", trendUp: true }), /* @__PURE__ */ React.createElement(StatCard, { icon: Megaphone, label: "Meta Ads Spend (MTD)", value: "RM 8,940", sub: "Blended ROAS 7.4x", trend: "+6.2%", trendUp: true }), /* @__PURE__ */ React.createElement(StatCard, { icon: MessagesSquare, label: "New Conversations", value: "3,182", sub: "WhatsApp \xB7 Messenger \xB7 Instagram", trend: "+18.9%", trendUp: true }), /* @__PURE__ */ React.createElement(StatCard, { icon: Sparkles, label: "Auto-Reply Coverage", value: "92%", sub: "Replied within 1 minute", trend: "+3.1%", trendUp: true })), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 xl:grid-cols-3 gap-6" }, /* @__PURE__ */ React.createElement("div", { className: "xl:col-span-2" }, /* @__PURE__ */ React.createElement(SectionCard, { title: "Sales \xB7 Last 7 Days", icon: TrendingUp, action: /* @__PURE__ */ React.createElement("span", { className: "text-xs text-stone-400" }, "All outlets \xB7 RM") }, /* @__PURE__ */ React.createElement("div", { className: "flex items-end gap-3 sm:gap-5 h-44 px-2" }, WEEK_SALES.map((d) => /* @__PURE__ */ React.createElement("div", { key: d.day, className: "flex-1 flex flex-col items-center justify-end h-full" }, /* @__PURE__ */ React.createElement("span", { className: "text-[11px] font-semibold text-stone-600 tabular-nums mb-1" }, Math.round(d.amount / 1e3), "k"), /* @__PURE__ */ React.createElement(
+    "div",
+    {
+      title: `${d.day}: ${fmtRM(d.amount)}`,
+      className: `w-full max-w-[52px] rounded-t-md transition-all ${d.amount === maxDay ? "bg-red-700" : "bg-rose-400 hover:bg-red-600"}`,
+      style: { height: `${d.amount / maxDay * 100}%` }
+    }
+  ), /* @__PURE__ */ React.createElement("span", { className: "text-xs text-stone-400 mt-2" }, d.day)))), /* @__PURE__ */ React.createElement("p", { className: "mt-3 text-xs text-stone-400" }, 'Weekend traffic driven by the "SG Weekend Crowd" campaign \u2014 Saturday is the strongest day across all 3 outlets.'))), /* @__PURE__ */ React.createElement(SectionCard, { title: "Top Sellers \xB7 This Month", icon: CakeSlice, action: /* @__PURE__ */ React.createElement("span", { className: "text-xs text-stone-400" }, "bowls sold") }, /* @__PURE__ */ React.createElement("ul", { className: "space-y-4" }, TOP_SELLERS.map((t, i) => /* @__PURE__ */ React.createElement("li", { key: t.item }, /* @__PURE__ */ React.createElement("div", { className: "flex items-baseline justify-between gap-2" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-medium text-stone-800 truncate" }, /* @__PURE__ */ React.createElement("span", { className: "text-stone-400 font-normal mr-1.5" }, i + 1, "."), t.item), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-semibold text-stone-600 tabular-nums shrink-0" }, fmtNum(t.sold))), /* @__PURE__ */ React.createElement("div", { className: "mt-1.5 h-2 rounded-full bg-stone-100 overflow-hidden" }, /* @__PURE__ */ React.createElement(
+    "div",
+    {
+      className: "h-full rounded-full bg-gradient-to-r from-rose-500 to-red-700",
+      style: { width: `${t.sold / maxSold * 100}%` }
+    }
+  )), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-[11px] text-stone-400 tabular-nums" }, "RM ", t.price.toFixed(2), " \xB7 est. ", fmtRM(Math.round(t.sold * t.price)))))))), /* @__PURE__ */ React.createElement(SectionCard, { title: "Outlet Snapshot (MTD)", icon: Store, action: /* @__PURE__ */ React.createElement("span", { className: "text-xs text-stone-400" }, "3 outlets \xB7 Johor") }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-3 gap-4" }, OUTLETS.map((o) => /* @__PURE__ */ React.createElement("div", { key: o.id, className: "border border-stone-200 rounded-xl p-4" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("p", { className: "font-semibold text-stone-900" }, o.name), /* @__PURE__ */ React.createElement("span", { className: `px-2 py-0.5 rounded text-[10px] font-bold tracking-wide ${o.tag === "Flagship" ? "bg-red-700 text-amber-100" : "bg-stone-100 text-stone-500"}` }, o.tag)), /* @__PURE__ */ React.createElement("div", { className: "mt-3 grid grid-cols-2 gap-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-stone-400" }, "Revenue"), /* @__PURE__ */ React.createElement("p", { className: "text-lg font-bold text-stone-900 tabular-nums" }, fmtRM(o.revenue))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-stone-400" }, "Orders"), /* @__PURE__ */ React.createElement("p", { className: "text-lg font-bold text-stone-900 tabular-nums" }, fmtNum(o.orders)))), /* @__PURE__ */ React.createElement("div", { className: "mt-3 flex items-center gap-2 text-xs text-stone-500" }, /* @__PURE__ */ React.createElement(Stars, { rating: o.rating }), /* @__PURE__ */ React.createElement("span", { className: "tabular-nums" }, o.rating), /* @__PURE__ */ React.createElement("span", { className: "text-stone-300" }, "\xB7"), /* @__PURE__ */ React.createElement("span", null, fmtNum(o.reviews), " reviews")))))));
+}
+function MetaAdsTab() {
+  const [campaigns, setCampaigns] = useState(INITIAL_CAMPAIGNS);
+  const [keyword, setKeyword] = useState("");
+  const [statusFilter, setStatusFilter] = useState("All");
+  const [objectiveFilter, setObjectiveFilter] = useState("All Objectives");
+  const filtered = useMemo(() => {
+    return campaigns.filter((c) => {
+      const kw = keyword.trim().toLowerCase();
+      const hitKw = !kw || c.name.toLowerCase().includes(kw) || c.placement.toLowerCase().includes(kw);
+      const hitStatus = statusFilter === "All" || c.status === statusFilter;
+      const hitObj = objectiveFilter === "All Objectives" || c.objective === objectiveFilter;
+      return hitKw && hitStatus && hitObj;
+    });
+  }, [campaigns, keyword, statusFilter, objectiveFilter]);
+  const totalSpend = campaigns.reduce((s, c) => s + c.spend, 0);
+  const activeCount = campaigns.filter((c) => c.status === "Active").length;
+  const conversations = campaigns.filter((c) => c.objective === "Messages").reduce((s, c) => s + c.results, 0);
+  const roasList = campaigns.filter((c) => c.roas !== null && c.status === "Active");
+  const avgRoas = roasList.length ? (roasList.reduce((s, c) => s + c.roas, 0) / roasList.length).toFixed(1) : "\u2014";
+  const toggleCampaign = (id) => {
+    setCampaigns(
+      (list) => list.map(
+        (c) => c.id === id && c.status !== "Ended" ? { ...c, status: c.status === "Active" ? "Paused" : "Active" } : c
+      )
+    );
+  };
+  return /* @__PURE__ */ React.createElement("div", { className: "space-y-6" }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" }, /* @__PURE__ */ React.createElement(StatCard, { icon: Wallet, label: "Total Spend (MTD)", value: fmtRM(totalSpend), sub: `${campaigns.length} campaigns \xB7 ${activeCount} active` }), /* @__PURE__ */ React.createElement(StatCard, { icon: BadgePercent, label: "Avg. ROAS (Active)", value: `${avgRoas}x`, sub: "Purchase value \xF7 ad spend" }), /* @__PURE__ */ React.createElement(StatCard, { icon: MessagesSquare, label: "Conversations Started", value: fmtNum(conversations), sub: "From click-to-WhatsApp / Messenger ads" }), /* @__PURE__ */ React.createElement(StatCard, { icon: MousePointerClick, label: "Cost per Conversation", value: "RM 1.94", sub: "Pistachio launch campaign" })), /* @__PURE__ */ React.createElement(
+    SectionCard,
+    {
+      title: "Campaigns",
+      icon: Megaphone,
+      action: /* @__PURE__ */ React.createElement("div", { className: "flex gap-1.5" }, ["All", "Active", "Paused", "Ended"].map((s) => /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          key: s,
+          onClick: () => setStatusFilter(s),
+          className: `px-2.5 py-1 rounded-md text-xs font-medium transition ${statusFilter === s ? "bg-stone-900 text-white" : "bg-stone-100 text-stone-500 hover:bg-stone-200"}`
+        },
+        s
+      )))
+    },
+    /* @__PURE__ */ React.createElement("div", { className: "flex flex-col sm:flex-row gap-3 mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "relative flex-1" }, /* @__PURE__ */ React.createElement(Search, { className: "w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" }), /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        value: keyword,
+        onChange: (e) => setKeyword(e.target.value),
+        placeholder: "Search campaign name or placement\u2026",
+        className: "w-full pl-9 pr-3 py-2 text-sm border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 bg-stone-50 focus:bg-white"
+      }
+    )), /* @__PURE__ */ React.createElement("div", { className: "flex gap-3" }, /* @__PURE__ */ React.createElement("div", { className: "relative" }, /* @__PURE__ */ React.createElement(Filter, { className: "w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" }), /* @__PURE__ */ React.createElement(
+      "select",
+      {
+        value: objectiveFilter,
+        onChange: (e) => setObjectiveFilter(e.target.value),
+        className: "pl-8 pr-8 py-2 text-sm border border-stone-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-red-500 appearance-none"
+      },
+      ["All Objectives", "Messages", "Sales", "Traffic", "Engagement", "Reach", "Store Traffic"].map((o) => /* @__PURE__ */ React.createElement("option", { key: o }, o))
+    )), (keyword || statusFilter !== "All" || objectiveFilter !== "All Objectives") && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        onClick: () => {
+          setKeyword("");
+          setStatusFilter("All");
+          setObjectiveFilter("All Objectives");
+        },
+        className: "inline-flex items-center gap-1 text-xs text-stone-500 hover:text-red-600 px-2 whitespace-nowrap"
+      },
+      /* @__PURE__ */ React.createElement(XCircle, { className: "w-3.5 h-3.5" }),
+      " Clear"
+    ))),
+    /* @__PURE__ */ React.createElement("div", { className: "overflow-x-auto -mx-5 px-5" }, /* @__PURE__ */ React.createElement("table", { className: "w-full text-sm" }, /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", { className: "text-left text-xs text-stone-400 border-b border-stone-100" }, /* @__PURE__ */ React.createElement("th", { className: "py-2.5 pr-4 font-medium" }, "Campaign"), /* @__PURE__ */ React.createElement("th", { className: "py-2.5 pr-4 font-medium" }, "Objective"), /* @__PURE__ */ React.createElement("th", { className: "py-2.5 pr-4 font-medium text-right" }, "Spend"), /* @__PURE__ */ React.createElement("th", { className: "py-2.5 pr-4 font-medium text-right" }, "Impressions"), /* @__PURE__ */ React.createElement("th", { className: "py-2.5 pr-4 font-medium text-right" }, "Clicks"), /* @__PURE__ */ React.createElement("th", { className: "py-2.5 pr-4 font-medium text-right" }, "CTR"), /* @__PURE__ */ React.createElement("th", { className: "py-2.5 pr-4 font-medium text-right" }, "Results"), /* @__PURE__ */ React.createElement("th", { className: "py-2.5 pr-4 font-medium text-right" }, "Cost/Result"), /* @__PURE__ */ React.createElement("th", { className: "py-2.5 pr-4 font-medium text-right" }, "ROAS"), /* @__PURE__ */ React.createElement("th", { className: "py-2.5 pr-4 font-medium" }, "Status"), /* @__PURE__ */ React.createElement("th", { className: "py-2.5 font-medium" }))), /* @__PURE__ */ React.createElement("tbody", { className: "divide-y divide-stone-50" }, filtered.map((c) => /* @__PURE__ */ React.createElement("tr", { key: c.id, className: "hover:bg-stone-50/70 transition-colors" }, /* @__PURE__ */ React.createElement("td", { className: "py-3 pr-4" }, /* @__PURE__ */ React.createElement("p", { className: "font-medium text-stone-800" }, c.name), /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-stone-400 mt-0.5" }, c.placement)), /* @__PURE__ */ React.createElement("td", { className: "py-3 pr-4" }, /* @__PURE__ */ React.createElement("span", { className: `px-2 py-0.5 rounded text-xs font-medium whitespace-nowrap ${OBJECTIVE_STYLE[c.objective]}` }, c.objective)), /* @__PURE__ */ React.createElement("td", { className: "py-3 pr-4 text-right tabular-nums font-semibold text-stone-800" }, fmtRM(c.spend)), /* @__PURE__ */ React.createElement("td", { className: "py-3 pr-4 text-right tabular-nums text-stone-600" }, fmtNum(c.impressions)), /* @__PURE__ */ React.createElement("td", { className: "py-3 pr-4 text-right tabular-nums text-stone-600" }, fmtNum(c.clicks)), /* @__PURE__ */ React.createElement("td", { className: "py-3 pr-4 text-right tabular-nums text-stone-600" }, (c.clicks / c.impressions * 100).toFixed(2), "%"), /* @__PURE__ */ React.createElement("td", { className: "py-3 pr-4 text-right" }, /* @__PURE__ */ React.createElement("p", { className: "tabular-nums font-semibold text-stone-800" }, fmtNum(c.results)), /* @__PURE__ */ React.createElement("p", { className: "text-[10px] text-stone-400" }, c.resultLabel)), /* @__PURE__ */ React.createElement("td", { className: "py-3 pr-4 text-right tabular-nums text-stone-600" }, "RM ", (c.spend / c.results).toFixed(2)), /* @__PURE__ */ React.createElement("td", { className: "py-3 pr-4 text-right" }, c.roas !== null ? /* @__PURE__ */ React.createElement("span", { className: `tabular-nums font-bold ${c.roas >= 6 ? "text-emerald-600" : c.roas >= 4 ? "text-amber-600" : "text-rose-600"}` }, c.roas.toFixed(1), "x") : /* @__PURE__ */ React.createElement("span", { className: "text-stone-300" }, "\u2014")), /* @__PURE__ */ React.createElement("td", { className: "py-3 pr-4" }, /* @__PURE__ */ React.createElement(Badge, { text: c.status, styleMap: CAMPAIGN_STATUS_STYLE })), /* @__PURE__ */ React.createElement("td", { className: "py-3" }, c.status !== "Ended" && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        onClick: () => toggleCampaign(c.id),
+        title: c.status === "Active" ? "Pause campaign" : "Resume campaign",
+        className: `inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition whitespace-nowrap ${c.status === "Active" ? "border-stone-200 text-stone-500 hover:bg-stone-50" : "border-emerald-200 text-emerald-700 bg-emerald-50 hover:bg-emerald-100"}`
+      },
+      c.status === "Active" ? /* @__PURE__ */ React.createElement(Pause, { className: "w-3.5 h-3.5" }) : /* @__PURE__ */ React.createElement(Play, { className: "w-3.5 h-3.5" }),
+      c.status === "Active" ? "Pause" : "Resume"
+    )))), filtered.length === 0 && /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("td", { colSpan: 11, className: "py-12 text-center text-sm text-stone-400" }, "No campaigns match your search. Try adjusting the keyword or filters."))))),
+    /* @__PURE__ */ React.createElement("p", { className: "mt-3 text-xs text-stone-400" }, "Showing ", filtered.length, " of ", campaigns.length, " campaigns \xB7 Synced from Meta Ads Manager \xB7 Jul 06, 2026 08:00 (MYT)")
+  ));
+}
+const INITIAL_RULES = [
+  { id: 1, name: "Instant greeting on first message", desc: "Welcome text + menu link within 5 seconds", on: true },
+  { id: 2, name: "Keyword: menu / price / \u83DC\u5355", desc: "Sends menu PDF + today's specials", on: true },
+  { id: 3, name: "Keyword: delivery / penghantaran", desc: "Sends GrabFood / foodpanda / ShopeeFood links", on: true },
+  { id: 4, name: "After-hours auto reply (10pm \u2013 12pm)", desc: "Sets expectation: replies resume at opening", on: true },
+  { id: 5, name: "Escalate complaints to duty manager", desc: "Forwards to manager's WhatsApp instantly", on: false }
+];
+function AutoReplyTab() {
+  const [messages, setMessages] = useState(INBOX.map((m) => ({ ...m, status: "Pending" })));
+  const [selectedId, setSelectedId] = useState(null);
+  const [drafts, setDrafts] = useState({});
+  const [lang, setLang] = useState("English");
+  const [channelFilter, setChannelFilter] = useState("All");
+  const [rules, setRules] = useState(INITIAL_RULES);
+  const [copied, setCopied] = useState(false);
+  const [sentFlash, setSentFlash] = useState(false);
+  const selected = messages.find((m) => m.id === selectedId) || null;
+  const channels = ["All", "WhatsApp", "Messenger", "Instagram"];
+  const shown = channelFilter === "All" ? messages : messages.filter((m) => m.channel === channelFilter);
+  const count = (st) => messages.filter((m) => m.status === st).length;
+  const openMessage = (m) => {
+    setSelectedId(m.id);
+    setCopied(false);
+    setSentFlash(false);
+    if (!drafts[m.id]) {
+      setDrafts((d) => ({ ...d, [m.id]: buildReply(m, lang) }));
+      setMessages((list) => list.map((x) => x.id === m.id && x.status === "Pending" ? { ...x, status: "Drafted" } : x));
+    }
+  };
+  const regenerate = (l) => {
+    if (!selected) return;
+    setDrafts((d) => ({ ...d, [selected.id]: buildReply(selected, l) }));
+    setCopied(false);
+    setSentFlash(false);
+  };
+  const changeLang = (l) => {
+    setLang(l);
+    regenerate(l);
+  };
+  const copyDraft = () => {
+    if (!selected) return;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(drafts[selected.id] || "");
+    } catch (e) {
+    }
+    setCopied(true);
+  };
+  const markSent = () => {
+    if (!selected) return;
+    setMessages((list) => list.map((m) => m.id === selected.id ? { ...m, status: "Sent" } : m));
+    setSentFlash(true);
+  };
+  const toggleRule = (id) => {
+    setRules((list) => list.map((r) => r.id === id ? { ...r, on: !r.on } : r));
+  };
+  return /* @__PURE__ */ React.createElement("div", { className: "space-y-6" }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" }, /* @__PURE__ */ React.createElement(StatCard, { icon: Inbox, label: "Awaiting Reply", value: `${count("Pending")}`, sub: "Customer messages without a draft" }), /* @__PURE__ */ React.createElement(StatCard, { icon: Sparkles, label: "Drafts Ready", value: `${count("Drafted")}`, sub: "Auto-drafted, pending review" }), /* @__PURE__ */ React.createElement(StatCard, { icon: Send, label: "Sent", value: `${count("Sent")}`, sub: "Approved and delivered" }), /* @__PURE__ */ React.createElement(StatCard, { icon: Clock, label: "Avg. First Response", value: "42 s", sub: "Across WhatsApp / Messenger / IG" })), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 xl:grid-cols-5 gap-6" }, /* @__PURE__ */ React.createElement("div", { className: "xl:col-span-2 space-y-6" }, /* @__PURE__ */ React.createElement(SectionCard, { title: "Unified Inbox", icon: Inbox, action: /* @__PURE__ */ React.createElement("span", { className: "text-xs text-stone-400" }, shown.length, " messages") }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1.5 mb-4" }, channels.map((c) => /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      key: c,
+      onClick: () => setChannelFilter(c),
+      className: `px-2.5 py-1 rounded-md text-xs font-medium transition ${channelFilter === c ? "bg-stone-900 text-white" : "bg-stone-100 text-stone-500 hover:bg-stone-200"}`
+    },
+    c
+  ))), /* @__PURE__ */ React.createElement("ul", { className: "space-y-2" }, shown.map((m) => {
+    const ch = CHANNEL_STYLE[m.channel];
+    return /* @__PURE__ */ React.createElement("li", { key: m.id }, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        onClick: () => openMessage(m),
+        className: `w-full text-left border rounded-xl p-3.5 transition ${selectedId === m.id ? "border-red-600 ring-2 ring-red-100 bg-red-50/40" : "border-stone-200 hover:border-stone-300 bg-white"}`
+      },
+      /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-semibold text-stone-800 truncate" }, m.from), /* @__PURE__ */ React.createElement(Badge, { text: m.status, styleMap: MSG_STATUS_STYLE })),
+      /* @__PURE__ */ React.createElement("p", { className: "text-xs text-stone-400 mt-0.5 truncate" }, m.handle, " \xB7 ", m.received),
+      /* @__PURE__ */ React.createElement("p", { className: "text-sm text-stone-600 mt-1.5 line-clamp-2" }, m.preview),
+      /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1.5 mt-2" }, /* @__PURE__ */ React.createElement("span", { className: `inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-medium ${ch.chip}` }, /* @__PURE__ */ React.createElement(ch.icon, { className: "w-3 h-3" }), " ", m.channel), /* @__PURE__ */ React.createElement("span", { className: "inline-flex px-2 py-0.5 rounded text-[10px] font-medium bg-stone-100 text-stone-500" }, m.intent))
+    ));
+  }), shown.length === 0 && /* @__PURE__ */ React.createElement("li", { className: "py-10 text-center text-sm text-stone-400" }, "No messages on this channel."))), /* @__PURE__ */ React.createElement(SectionCard, { title: "Auto-Reply Rules", icon: Sparkles, action: /* @__PURE__ */ React.createElement("span", { className: "text-xs text-stone-400" }, rules.filter((r) => r.on).length, " of ", rules.length, " enabled") }, /* @__PURE__ */ React.createElement("ul", { className: "divide-y divide-stone-100" }, rules.map((r) => /* @__PURE__ */ React.createElement("li", { key: r.id, className: "py-3 flex items-center gap-3" }, /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      onClick: () => toggleRule(r.id),
+      role: "switch",
+      "aria-checked": r.on,
+      "aria-label": r.name,
+      className: `relative w-9 h-5 rounded-full transition shrink-0 ${r.on ? "bg-emerald-500" : "bg-stone-300"}`
+    },
+    /* @__PURE__ */ React.createElement("span", { className: `absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-all ${r.on ? "left-[18px]" : "left-0.5"}` })
+  ), /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("p", { className: `text-sm font-medium ${r.on ? "text-stone-800" : "text-stone-400"}` }, r.name), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-stone-400 mt-0.5" }, r.desc))))))), /* @__PURE__ */ React.createElement("div", { className: "xl:col-span-3" }, /* @__PURE__ */ React.createElement(
+    SectionCard,
+    {
+      title: "Auto-Reply Draft",
+      icon: Sparkles,
+      action: selected && /* @__PURE__ */ React.createElement("div", { className: "flex gap-1.5" }, REPLY_LANGS.map((l) => /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          key: l,
+          onClick: () => changeLang(l),
+          className: `px-2.5 py-1 rounded-md text-xs font-medium transition ${lang === l ? "bg-red-700 text-white" : "bg-stone-100 text-stone-500 hover:bg-stone-200"}`
+        },
+        l
+      )))
+    },
+    !selected ? /* @__PURE__ */ React.createElement("div", { className: "py-20 flex flex-col items-center text-center" }, /* @__PURE__ */ React.createElement(Inbox, { className: "w-10 h-10 text-stone-300" }), /* @__PURE__ */ React.createElement("p", { className: "mt-3 text-sm font-medium text-stone-500" }, "Select a message from the inbox"), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs text-stone-400 max-w-xs" }, "A reply is drafted automatically based on the detected intent (menu, delivery, catering, complaint\u2026) in English, \u4E2D\u6587 or Bahasa. Review and edit before sending.")) : /* @__PURE__ */ React.createElement("div", { className: "space-y-4" }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-medium text-stone-500 mb-1.5" }, "Reply to"), /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        readOnly: true,
+        value: `${selected.from} \xB7 ${selected.channel}`,
+        className: "w-full px-3 py-2 text-sm border border-stone-200 rounded-lg bg-stone-50 text-stone-600"
+      }
+    )), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-medium text-stone-500 mb-1.5" }, "Detected intent"), /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        readOnly: true,
+        value: selected.intent,
+        className: "w-full px-3 py-2 text-sm border border-stone-200 rounded-lg bg-stone-50 text-stone-600"
+      }
+    ))), /* @__PURE__ */ React.createElement("div", { className: "border border-stone-200 rounded-lg bg-stone-50 px-3.5 py-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-[11px] font-medium text-stone-400 mb-1" }, "Customer message"), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-stone-700 leading-relaxed" }, selected.preview)), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-medium text-stone-500 mb-1.5" }, "Draft reply ", /* @__PURE__ */ React.createElement("span", { className: "text-stone-400 font-normal" }, "(editable \u2014 ", lang, ")")), /* @__PURE__ */ React.createElement(
+      "textarea",
+      {
+        rows: 13,
+        value: drafts[selected.id] || "",
+        onChange: (e) => {
+          setDrafts((d) => ({ ...d, [selected.id]: e.target.value }));
+          setCopied(false);
+        },
+        className: "w-full px-3.5 py-3 text-sm leading-relaxed border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 resize-y"
+      }
+    )), /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-stone-400 flex items-start gap-1.5 leading-relaxed" }, /* @__PURE__ */ React.createElement(Sparkles, { className: "w-3.5 h-3.5 shrink-0 mt-0.5 text-red-700" }), "Drafted automatically from the detected intent and outlet data (menu, hours, delivery zones). Review before sending \u2014 especially prices and stock availability."), sentFlash && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(CheckCircle2, { className: "w-3.5 h-3.5 shrink-0" }), " Reply sent via ", selected.channel, " and logged to the customer's conversation history."), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        onClick: () => regenerate(lang),
+        className: "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium border border-stone-200 text-stone-600 hover:bg-stone-50"
+      },
+      /* @__PURE__ */ React.createElement(RefreshCw, { className: "w-4 h-4" }),
+      " Regenerate"
+    ), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        onClick: copyDraft,
+        className: "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium border border-stone-200 text-stone-600 hover:bg-stone-50"
+      },
+      copied ? /* @__PURE__ */ React.createElement(CheckCircle2, { className: "w-4 h-4 text-emerald-600" }) : /* @__PURE__ */ React.createElement(Copy, { className: "w-4 h-4" }),
+      copied ? "Copied" : "Copy Draft"
+    ), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        onClick: markSent,
+        disabled: selected.status === "Sent",
+        className: `ml-auto inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition ${selected.status === "Sent" ? "bg-stone-100 text-stone-400 cursor-not-allowed" : "bg-red-700 hover:bg-red-800 text-white"}`
+      },
+      /* @__PURE__ */ React.createElement(Send, { className: "w-4 h-4" }),
+      " ",
+      selected.status === "Sent" ? "Already Sent" : "Approve & Send"
+    )))
+  ))));
+}
+function OutletsTab() {
+  const maxRevenue = Math.max(...OUTLETS.map((o) => o.revenue));
+  const totalOrders = OUTLETS.reduce((s, o) => s + o.orders, 0);
+  const avgRating = (OUTLETS.reduce((s, o) => s + o.rating, 0) / OUTLETS.length).toFixed(1);
+  return /* @__PURE__ */ React.createElement("div", { className: "space-y-6" }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-3 gap-4" }, /* @__PURE__ */ React.createElement(StatCard, { icon: Store, label: "Outlets", value: `${OUTLETS.length}`, sub: "Johor Bahru & Kulai" }), /* @__PURE__ */ React.createElement(StatCard, { icon: Users, label: "Orders (MTD)", value: fmtNum(totalOrders), sub: "Dine-in + delivery combined" }), /* @__PURE__ */ React.createElement(StatCard, { icon: Star, label: "Avg. Google Rating", value: avgRating, sub: `${fmtNum(OUTLETS.reduce((s, o) => s + o.reviews, 0))} total reviews` })), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 lg:grid-cols-3 gap-4" }, OUTLETS.map((o) => /* @__PURE__ */ React.createElement("div", { key: o.id, className: "bg-white border border-stone-200 rounded-xl shadow-sm p-5 hover:border-red-300 hover:shadow-md transition" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-start justify-between gap-2" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { className: "font-bold text-stone-900 text-base" }, o.name), /* @__PURE__ */ React.createElement("div", { className: "mt-1 flex items-center gap-2 text-xs text-stone-500" }, /* @__PURE__ */ React.createElement(Stars, { rating: o.rating }), /* @__PURE__ */ React.createElement("span", { className: "tabular-nums font-semibold" }, o.rating), /* @__PURE__ */ React.createElement("span", { className: "text-stone-300" }, "\xB7"), /* @__PURE__ */ React.createElement("span", null, fmtNum(o.reviews), " reviews"))), /* @__PURE__ */ React.createElement("span", { className: `px-2 py-0.5 rounded text-[10px] font-bold tracking-wide shrink-0 ${o.tag === "Flagship" ? "bg-red-700 text-amber-100" : "bg-stone-100 text-stone-500"}` }, o.tag)), /* @__PURE__ */ React.createElement("div", { className: "mt-4 space-y-1.5 text-sm text-stone-600" }, /* @__PURE__ */ React.createElement("p", { className: "flex items-start gap-2" }, /* @__PURE__ */ React.createElement(MapPin, { className: "w-3.5 h-3.5 text-stone-400 shrink-0 mt-0.5" }), " ", o.address), /* @__PURE__ */ React.createElement("p", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement(Phone, { className: "w-3.5 h-3.5 text-stone-400 shrink-0" }), /* @__PURE__ */ React.createElement("span", { className: "tabular-nums" }, o.phone)), /* @__PURE__ */ React.createElement("p", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement(Clock, { className: "w-3.5 h-3.5 text-stone-400 shrink-0" }), " ", o.hours)), /* @__PURE__ */ React.createElement("div", { className: "mt-4 pt-4 border-t border-stone-100" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-baseline justify-between text-xs text-stone-400 mb-1" }, /* @__PURE__ */ React.createElement("span", null, "Monthly target"), /* @__PURE__ */ React.createElement("span", { className: "tabular-nums" }, fmtRM(o.revenue), " / ", fmtRM(o.target))), /* @__PURE__ */ React.createElement("div", { className: "h-2 rounded-full bg-stone-100 overflow-hidden" }, /* @__PURE__ */ React.createElement(
+    "div",
+    {
+      className: `h-full rounded-full ${o.revenue / o.target >= 0.8 ? "bg-emerald-500" : "bg-gradient-to-r from-rose-500 to-red-700"}`,
+      style: { width: `${Math.min(o.revenue / o.target * 100, 100)}%` }
+    }
+  )), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-[11px] text-stone-400 tabular-nums" }, Math.round(o.revenue / o.target * 100), "% achieved \xB7 ", fmtNum(o.orders), " orders \xB7 avg RM ", o.avgTicket.toFixed(2))), /* @__PURE__ */ React.createElement("div", { className: "mt-4 pt-4 border-t border-stone-100" }, /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-stone-400" }, "Best seller"), /* @__PURE__ */ React.createElement("p", { className: "text-sm font-semibold text-stone-800 mt-0.5" }, o.topItem), /* @__PURE__ */ React.createElement("div", { className: "mt-2.5 flex flex-wrap gap-1.5" }, o.delivery.map((d) => /* @__PURE__ */ React.createElement("span", { key: d, className: "px-2 py-0.5 rounded-full border border-stone-200 bg-stone-50 text-[10px] font-medium text-stone-500" }, d))))))), /* @__PURE__ */ React.createElement(SectionCard, { title: "Revenue Comparison (MTD)", icon: TrendingUp, action: /* @__PURE__ */ React.createElement("span", { className: "text-xs text-stone-400" }, "RM \xB7 dine-in + delivery") }, /* @__PURE__ */ React.createElement("ul", { className: "space-y-4" }, OUTLETS.map((o) => /* @__PURE__ */ React.createElement("li", { key: o.id }, /* @__PURE__ */ React.createElement("div", { className: "flex items-baseline justify-between gap-2 mb-1.5" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-medium text-stone-800" }, o.name), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-semibold text-stone-600 tabular-nums" }, fmtRM(o.revenue))), /* @__PURE__ */ React.createElement("div", { className: "h-3 rounded-full bg-stone-100 overflow-hidden" }, /* @__PURE__ */ React.createElement(
+    "div",
+    {
+      className: "h-full rounded-full bg-gradient-to-r from-rose-500 to-red-700",
+      style: { width: `${o.revenue / maxRevenue * 100}%` }
+    }
+  ))))), /* @__PURE__ */ React.createElement("p", { className: "mt-4 text-xs text-stone-400" }, 'Kulai is the youngest outlet (opened Mar 2026) \u2014 the "Kulai New Outlet Awareness" campaign is still ramping up local reach.')));
+}
+const TABS = [
+  { key: "overview", label: "Overview", icon: LayoutDashboard },
+  { key: "ads", label: "Meta Ads", icon: Megaphone },
+  { key: "autoreply", label: "Auto-Reply", icon: MessagesSquare },
+  { key: "outlets", label: "Outlets", icon: Store }
+];
+export default function JustwantDessertDashboard() {
+  const [activeTab, setActiveTab] = useState("overview");
+  const current = TABS.find((t) => t.key === activeTab);
+  return /* @__PURE__ */ React.createElement("div", { className: "min-h-screen bg-stone-100 flex font-sans text-stone-900 antialiased" }, /* @__PURE__ */ React.createElement("aside", { className: "w-64 shrink-0 bg-stone-950 text-stone-300 flex-col hidden md:flex" }, /* @__PURE__ */ React.createElement("div", { className: "px-5 py-6 flex items-center gap-3 border-b border-stone-800/80" }, /* @__PURE__ */ React.createElement("div", { className: "w-10 h-10 rounded-lg bg-gradient-to-br from-rose-500 to-red-800 flex items-center justify-center shrink-0" }, /* @__PURE__ */ React.createElement(IceCreamCone, { className: "w-5 h-5 text-amber-100" })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { className: "text-white font-bold tracking-wide leading-tight" }, "JustWant Dessert"), /* @__PURE__ */ React.createElement("p", { className: "text-[10px] text-stone-500 tracking-widest mt-0.5" }, "\u4F73\u65FA\u751C\u54C1 \xB7 JOHOR BAHRU"))), /* @__PURE__ */ React.createElement("nav", { className: "flex-1 px-3 py-5 space-y-1" }, TABS.map((t) => /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      key: t.key,
+      onClick: () => setActiveTab(t.key),
+      className: `w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition ${activeTab === t.key ? "bg-red-800/90 text-white shadow-inner" : "text-stone-400 hover:bg-stone-800/70 hover:text-stone-200"}`
+    },
+    /* @__PURE__ */ React.createElement(t.icon, { className: "w-[18px] h-[18px]" }),
+    t.label,
+    activeTab === t.key && /* @__PURE__ */ React.createElement(ChevronRight, { className: "w-4 h-4 ml-auto opacity-70" })
+  ))), /* @__PURE__ */ React.createElement("div", { className: "px-5 py-4 border-t border-stone-800/80" }, /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-stone-500 leading-relaxed" }, "Marketing & Ops Console v1.0", /* @__PURE__ */ React.createElement("br", null), "Demo data only \xB7 Prepared by Hustle"))), /* @__PURE__ */ React.createElement("div", { className: "flex-1 flex flex-col min-w-0" }, /* @__PURE__ */ React.createElement("header", { className: "bg-white border-b border-stone-200 px-4 sm:px-8 py-4 flex items-center gap-4 sticky top-0 z-10" }, /* @__PURE__ */ React.createElement("div", { className: "flex md:hidden gap-1 overflow-x-auto" }, TABS.map((t) => /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      key: t.key,
+      onClick: () => setActiveTab(t.key),
+      className: `px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap ${activeTab === t.key ? "bg-stone-900 text-white" : "bg-stone-100 text-stone-500"}`
+    },
+    t.label
+  ))), /* @__PURE__ */ React.createElement("div", { className: "hidden md:block" }, /* @__PURE__ */ React.createElement("h1", { className: "text-lg font-bold text-stone-900 flex items-center gap-2" }, /* @__PURE__ */ React.createElement(current.icon, { className: "w-5 h-5 text-red-700" }), current.label), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-stone-400 mt-0.5" }, "Monday, July 6, 2026 \xB7 3 outlets open today, 12pm \u2013 10pm")), /* @__PURE__ */ React.createElement("div", { className: "ml-auto flex items-center gap-3" }, /* @__PURE__ */ React.createElement("button", { className: "relative p-2 rounded-lg hover:bg-stone-100 text-stone-500" }, /* @__PURE__ */ React.createElement(Bell, { className: "w-5 h-5" }), /* @__PURE__ */ React.createElement("span", { className: "absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-white" })), /* @__PURE__ */ React.createElement("div", { className: "hidden sm:flex items-center gap-2.5 pl-3 border-l border-stone-200" }, /* @__PURE__ */ React.createElement("div", { className: "w-9 h-9 rounded-full bg-gradient-to-br from-rose-500 to-red-800 text-amber-100 flex items-center justify-center text-xs font-bold" }, "JW"), /* @__PURE__ */ React.createElement("div", { className: "leading-tight" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-semibold text-stone-800" }, "Jia Wen"), /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-stone-400" }, "Marketing Lead"))))), /* @__PURE__ */ React.createElement("main", { className: "flex-1 p-4 sm:p-8 overflow-y-auto" }, activeTab === "overview" && /* @__PURE__ */ React.createElement(OverviewTab, null), activeTab === "ads" && /* @__PURE__ */ React.createElement(MetaAdsTab, null), activeTab === "autoreply" && /* @__PURE__ */ React.createElement(AutoReplyTab, null), activeTab === "outlets" && /* @__PURE__ */ React.createElement(OutletsTab, null))));
+}
+
+import { createRoot } from "react-dom/client";
+createRoot(document.getElementById("root")).render(React.createElement(JustwantDessertDashboard));
+
+</script>
+</body>
+</html>
